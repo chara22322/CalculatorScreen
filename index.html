@@ -1,0 +1,1763 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Display &amp; Visual Optics Calculator</title>
+  <style>
+    :root {
+      --bg: #181c22;
+      --bg-elev: #21262e;
+      --bg-input: #1b2027;
+      --bg-locked: #161a20;
+      --border: #303844;
+      --border-focus: #78a2cc;
+      --text: #d8dee9;
+      --text-muted: #93a0b0;
+      --accent: #7fa69b;
+      --accent-blue: #78a2cc;
+      --danger: #c95d63;
+      --danger-bg: rgba(201, 93, 99, 0.16);
+      --warn: #d4a373;
+      --radius: 12px;
+      --radius-sm: 8px;
+      --shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
+      --font: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Inter", Oxygen, Ubuntu, Cantarell, sans-serif;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      background-color: var(--bg);
+      color: var(--text);
+      font-family: var(--font);
+      line-height: 1.5;
+      min-height: 100vh;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .app-container {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 20px 16px 48px;
+    }
+
+    /* Header */
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 20px;
+      padding-bottom: 16px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .brand h1 {
+      font-size: 1.45rem;
+      font-weight: 600;
+      letter-spacing: -0.02em;
+      color: var(--text);
+    }
+
+    .brand p {
+      font-size: 0.88rem;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .formula-badge {
+      font-family: var(--mono);
+      font-size: 0.78rem;
+      color: var(--accent);
+      background: rgba(127, 166, 155, 0.12);
+      border: 1px solid rgba(127, 166, 155, 0.3);
+      padding: 6px 12px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    /* Tabs */
+    .tabs {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      margin-bottom: 20px;
+    }
+
+    @media (max-width: 820px) {
+      .tabs {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    @media (max-width: 480px) {
+      .tabs {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .tab-btn {
+      background: var(--bg-elev);
+      color: var(--text-muted);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 12px 14px;
+      text-align: left;
+      cursor: pointer;
+      transition: all 0.18s ease;
+      font-family: inherit;
+    }
+
+    .tab-btn:hover {
+      border-color: var(--accent-blue);
+      color: var(--text);
+    }
+
+    .tab-btn.active {
+      background: #262e39;
+      border-color: var(--accent);
+      color: var(--text);
+      box-shadow: inset 0 0 0 1px rgba(127, 166, 155, 0.35);
+    }
+
+    .tab-btn .tab-title {
+      display: block;
+      font-size: 0.9rem;
+      font-weight: 600;
+    }
+
+    .tab-btn .tab-sub {
+      display: block;
+      font-size: 0.76rem;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .tab-btn.active .tab-sub {
+      color: var(--accent);
+    }
+
+    /* Cards & Layout */
+    .card {
+      background: var(--bg-elev);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px;
+      box-shadow: var(--shadow);
+      margin-bottom: 18px;
+    }
+
+    .card-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .card-title {
+      font-size: 1rem;
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .card-subtitle {
+      font-size: 0.82rem;
+      color: var(--text-muted);
+    }
+
+    /* Top summary bar + SVG */
+    .top-grid {
+      display: grid;
+      grid-template-columns: 1.45fr 1fr;
+      gap: 18px;
+      margin-bottom: 18px;
+    }
+
+    @media (max-width: 900px) {
+      .top-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .svg-box {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      background: #1b2027;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 12px;
+      min-height: 220px;
+    }
+
+    .svg-box svg {
+      width: 100%;
+      height: 175px;
+      display: block;
+    }
+
+    .svg-legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      justify-content: center;
+      font-size: 0.76rem;
+      color: var(--text-muted);
+      margin-top: 8px;
+      font-family: var(--mono);
+    }
+
+    /* Quick controls grid */
+    .controls-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+    }
+
+    @media (max-width: 720px) {
+      .controls-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    @media (max-width: 480px) {
+      .controls-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .field {
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 10px 12px;
+      transition: border-color 0.15s ease, opacity 0.15s ease;
+    }
+
+    .field:focus-within {
+      border-color: var(--border-focus);
+    }
+
+    .field.locked-field {
+      background: #1e2725;
+      border-color: rgba(127, 166, 155, 0.5);
+    }
+
+    .field.disabled-field {
+      background: var(--bg-locked);
+      border-style: dashed;
+      border-color: #3a424e;
+      opacity: 0.78;
+    }
+
+    .field-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+      margin-bottom: 6px;
+    }
+
+    .field-label {
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+
+    .input-row {
+      display: flex;
+      gap: 6px;
+      align-items: center;
+    }
+
+    input[type="number"], select {
+      background: var(--bg-elev);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 7px 9px;
+      font-size: 0.92rem;
+      font-family: var(--mono);
+      outline: none;
+      width: 100%;
+      min-width: 0;
+    }
+
+    input[type="number"]:focus, select:focus {
+      border-color: var(--accent-blue);
+    }
+
+    input[type="number"]:disabled, select:disabled {
+      color: #8490a0;
+      cursor: not-allowed;
+      background: #161a20;
+    }
+
+    select.unit-select {
+      width: auto;
+      min-width: 82px;
+      font-family: var(--font);
+      font-size: 0.8rem;
+      padding: 7px 6px;
+      color: var(--accent-blue);
+      flex-shrink: 0;
+    }
+
+    .res-preview {
+      margin-top: 6px;
+      font-size: 0.75rem;
+      color: var(--accent);
+      font-family: var(--mono);
+    }
+
+    /* Lock button */
+    .lock-btn {
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      border-radius: 6px;
+      padding: 3px 8px;
+      font-size: 0.74rem;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      transition: all 0.15s ease;
+    }
+
+    .lock-btn:hover {
+      border-color: var(--accent);
+      color: var(--text);
+    }
+
+    .lock-btn.locked {
+      background: rgba(127, 166, 155, 0.18);
+      border-color: var(--accent);
+      color: var(--accent);
+      font-weight: 600;
+    }
+
+    .lock-reason {
+      font-size: 0.72rem;
+      color: var(--warn);
+      margin-top: 6px;
+      min-height: 15px;
+    }
+
+    /* Quick stats strip */
+    .stats-strip {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+      margin-top: 12px;
+    }
+
+    @media (max-width: 680px) {
+      .stats-strip {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    .stat-pill {
+      background: #1b2027;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 8px 10px;
+    }
+
+    .stat-pill .s-label {
+      font-size: 0.72rem;
+      color: var(--text-muted);
+    }
+
+    .stat-pill .s-val {
+      font-family: var(--mono);
+      font-size: 0.94rem;
+      font-weight: 600;
+      color: var(--text);
+      margin-top: 2px;
+    }
+
+    /* Tab panels */
+    .mode-panel {
+      display: none;
+    }
+
+    .mode-panel.active {
+      display: block;
+    }
+
+    /* Result cards */
+    .results-grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 14px;
+    }
+
+    .results-grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px;
+    }
+
+    @media (max-width: 820px) {
+      .results-grid-2, .results-grid-3 {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .result-card {
+      background: #1b2027;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+    }
+
+    .result-card h3 {
+      font-size: 0.96rem;
+      color: var(--accent-blue);
+      margin-bottom: 4px;
+    }
+
+    .result-highlight {
+      font-family: var(--mono);
+      font-size: 1.45rem;
+      font-weight: 700;
+      color: var(--text);
+      margin: 8px 0 4px;
+    }
+
+    .result-badge {
+      display: inline-block;
+      font-size: 0.75rem;
+      font-family: var(--mono);
+      background: rgba(120, 162, 204, 0.14);
+      border: 1px solid rgba(120, 162, 204, 0.35);
+      color: var(--accent-blue);
+      padding: 2px 8px;
+      border-radius: 999px;
+      margin-bottom: 10px;
+    }
+
+    .kv-list {
+      border-top: 1px solid var(--border);
+      padding-top: 10px;
+      margin-top: 8px;
+      display: grid;
+      gap: 6px;
+    }
+
+    .kv-row {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.84rem;
+      gap: 8px;
+    }
+
+    .kv-row span:first-child {
+      color: var(--text-muted);
+    }
+
+    .kv-row span:last-child {
+      font-family: var(--mono);
+      color: var(--text);
+      text-align: right;
+    }
+
+    /* Mode 3 Table */
+    .table-wrap {
+      overflow-x: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 560px;
+    }
+
+    th, td {
+      border: 1px solid var(--border);
+      padding: 14px;
+      text-align: center;
+      vertical-align: middle;
+    }
+
+    th {
+      background: #1b2027;
+      font-size: 0.86rem;
+      color: var(--text);
+      font-weight: 600;
+    }
+
+    td.row-head {
+      background: #1b2027;
+      font-weight: 600;
+      color: var(--accent-blue);
+      font-family: var(--mono);
+      font-size: 1rem;
+      width: 140px;
+    }
+
+    .impossible-box {
+      display: inline-block;
+      background: var(--danger);
+      color: #fff;
+      font-weight: 700;
+      font-size: 0.95rem;
+      letter-spacing: 0.02em;
+      padding: 12px 22px;
+      border-radius: var(--radius-sm);
+      box-shadow: 0 4px 14px rgba(201, 93, 99, 0.3);
+    }
+
+    .impossible-note {
+      display: block;
+      margin-top: 8px;
+      font-size: 0.76rem;
+      color: #e29ca0;
+      font-family: var(--mono);
+    }
+
+    .ok-size {
+      font-family: var(--mono);
+      font-size: 1.25rem;
+      font-weight: 700;
+      color: var(--accent);
+    }
+
+    .ok-sub {
+      font-family: var(--mono);
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      margin-top: 4px;
+    }
+
+    /* Mode 4 Toolbar */
+    .lock-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .btn {
+      background: var(--bg-input);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 7px 12px;
+      font-size: 0.82rem;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .btn:hover {
+      border-color: var(--accent-blue);
+    }
+
+    .hint-box {
+      background: rgba(120, 162, 204, 0.1);
+      border: 1px solid rgba(120, 162, 204, 0.28);
+      border-radius: var(--radius-sm);
+      padding: 10px 12px;
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      margin-bottom: 14px;
+    }
+
+    .hint-box strong {
+      color: var(--text);
+    }
+
+    .fixer-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+    }
+
+    @media (max-width: 720px) {
+      .fixer-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .custom-res-inline {
+      display: flex;
+      gap: 6px;
+      margin-top: 8px;
+      align-items: center;
+    }
+
+    .custom-res-inline span {
+      color: var(--text-muted);
+      font-size: 0.8rem;
+    }
+
+    footer {
+      margin-top: 24px;
+      text-align: center;
+      font-size: 0.78rem;
+      color: var(--text-muted);
+    }
+
+    .mono {
+      font-family: var(--mono);
+    }
+  </style>
+</head>
+<body>
+  <div class="app-container">
+    <header>
+      <div class="brand">
+        <h1>Display &amp; Visual Optics Calculator</h1>
+        <p>Geometric and optical balance between diagonal size, aspect ratio, resolution, pixel density, viewing distance, FOV, and PPD.</p>
+      </div>
+      <div class="formula-badge" title="Standard PPD formula used in this calculator">
+        PPD = Horizontal Resolution / FOV H (°)
+      </div>
+    </header>
+
+    <!-- Navigation for the 4 modes -->
+    <nav class="tabs" role="tablist" aria-label="Calculator modes">
+      <button class="tab-btn active" data-tab="mode1" role="tab" aria-selected="true">
+        <span class="tab-title">1. 100 PPD Target</span>
+        <span class="tab-sub">65 cm &amp; 80 cm (High contrast)</span>
+      </button>
+      <button class="tab-btn" data-tab="mode2" role="tab" aria-selected="false">
+        <span class="tab-title">2. Immersion Distance</span>
+        <span class="tab-sub">30°, 40°, and 60° FOV H targets</span>
+      </button>
+      <button class="tab-btn" data-tab="mode3" role="tab" aria-selected="false">
+        <span class="tab-title">3. Minimum Size</span>
+        <span class="tab-sub">&gt; 65 cm / &gt; 100 cm + 100+ PPD</span>
+      </button>
+      <button class="tab-btn" data-tab="mode4" role="tab" aria-selected="false">
+        <span class="tab-title">4. Locking Calculator</span>
+        <span class="tab-sub">Lock variables &amp; recalculate</span>
+      </button>
+    </nav>
+
+    <!-- Shared top section: Base parameters + SVG diagram -->
+    <section class="top-grid" aria-label="Base parameters and optical diagram">
+      <div class="card" style="margin-bottom:0;">
+        <div class="card-header">
+          <div>
+            <div class="card-title">Base Display Parameters</div>
+            <div class="card-subtitle">Synchronized across all modes and unit converters.</div>
+          </div>
+        </div>
+
+        <div class="controls-grid">
+          <!-- Diagonal -->
+          <div class="field">
+            <div class="field-top">
+              <label class="field-label" for="base-diag">Diagonal</label>
+            </div>
+            <div class="input-row">
+              <input type="number" id="base-diag" step="any" min="0.1" value="27" />
+              <select class="unit-select" id="base-diag-unit" aria-label="Diagonal unit">
+                <option value="inch" selected>inch</option>
+                <option value="cm">cm</option>
+                <option value="m">m</option>
+                <option value="foot">foot</option>
+                <option value="mm">mm</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- Aspect Ratio -->
+          <div class="field">
+            <div class="field-top">
+              <label class="field-label" for="base-ar">Aspect Ratio</label>
+            </div>
+            <div class="input-row">
+              <select id="base-ar">
+                <option value="1:1">1:1</option>
+                <option value="3:4">3:4</option>
+                <option value="5:4">5:4</option>
+                <option value="4:3">4:3</option>
+                <option value="3:2">3:2</option>
+                <option value="16:9" selected>16:9</option>
+                <option value="24:9">24:9</option>
+                <option value="32:9">32:9</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- Resolution Base -->
+          <div class="field">
+            <div class="field-top">
+              <label class="field-label" for="base-res">Resolution (Base)</label>
+            </div>
+            <div class="input-row">
+              <select id="base-res">
+                <option value="360">360</option>
+                <option value="480">480</option>
+                <option value="600">600</option>
+                <option value="720">720</option>
+                <option value="1080">1080</option>
+                <option value="1440" selected>1440</option>
+                <option value="2160">4k (2160)</option>
+                <option value="4320">8k (4320)</option>
+                <option value="custom">Custom</option>
+              </select>
+            </div>
+            <div class="res-preview" id="base-res-preview">2560 × 1440 px</div>
+            <div class="custom-res-inline" id="base-custom-res-wrap" style="display:none;">
+              <input type="number" id="base-res-w" min="1" step="1" placeholder="W" aria-label="Width in pixels" />
+              <span>×</span>
+              <input type="number" id="base-res-h" min="1" step="1" placeholder="H" aria-label="Height in pixels" />
+            </div>
+          </div>
+        </div>
+
+        <!-- Quick metrics strip -->
+        <div class="stats-strip">
+          <div class="stat-pill">
+            <div class="s-label">Dimensions (W × H)</div>
+            <div class="s-val" id="stat-wh">--</div>
+          </div>
+          <div class="stat-pill">
+            <div class="s-label">Pixel Density</div>
+            <div class="s-val" id="stat-density">--</div>
+          </div>
+          <div class="stat-pill">
+            <div class="s-label">FOV H / FOV V</div>
+            <div class="s-val" id="stat-fov">--</div>
+          </div>
+          <div class="stat-pill">
+            <div class="s-label">Current PPD</div>
+            <div class="s-val" id="stat-ppd" style="color:var(--accent);">--</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Dynamic SVG diagram -->
+      <div class="card" style="margin-bottom:0; display:flex; flex-direction:column;">
+        <div class="card-header" style="margin-bottom:8px;">
+          <div class="card-title">Optical Diagram (Top View)</div>
+          <div class="card-subtitle mono" id="svg-dist-label">d = 65.0 cm</div>
+        </div>
+        <div class="svg-box">
+          <svg id="fov-svg" viewBox="0 0 360 175" aria-label="Diagram showing the viewer eye, viewing distance, screen width, and horizontal FOV angle">
+            <rect x="0" y="0" width="360" height="175" rx="8" fill="#171b22" />
+            <polygon id="svg-cone" points="50,88 300,32 300,144" fill="rgba(127, 166, 155, 0.14)" stroke="none" />
+            <line id="svg-ray-top" x1="50" y1="88" x2="300" y2="32" stroke="#7fa69b" stroke-width="1.8" stroke-dasharray="5,4" />
+            <line id="svg-ray-bot" x1="50" y1="88" x2="300" y2="144" stroke="#7fa69b" stroke-width="1.8" stroke-dasharray="5,4" />
+            <line id="svg-axis" x1="50" y1="88" x2="300" y2="88" stroke="#78a2cc" stroke-width="1.5" stroke-dasharray="3,3" />
+            <path id="svg-arc" d="M 92,78 A 44,44 0 0,1 92,98" fill="none" stroke="#7fa69b" stroke-width="2" />
+            <line id="svg-screen" x1="300" y1="32" x2="300" y2="144" stroke="#d8dee9" stroke-width="6" stroke-linecap="round" />
+            <g transform="translate(46, 88)">
+              <path d="M -16,0 Q 0,-12 16,0 Q 0,12 -16,0 Z" fill="#21262e" stroke="#d8dee9" stroke-width="1.6" />
+              <circle cx="4" cy="0" r="4.5" fill="#78a2cc" />
+              <circle cx="5.5" cy="-1.2" r="1.5" fill="#ffffff" />
+            </g>
+            <text id="svg-fov-text" x="108" y="83" fill="#7fa69b" font-size="11.5" font-family="ui-monospace, monospace" font-weight="600">FOV H</text>
+            <text id="svg-d-text" x="175" y="106" text-anchor="middle" fill="#78a2cc" font-size="11" font-family="ui-monospace, monospace">65.0 cm</text>
+            <text id="svg-w-text" x="314" y="92" fill="#d8dee9" font-size="11" font-family="ui-monospace, monospace">W</text>
+            <text x="46" y="114" text-anchor="middle" fill="#93a0b0" font-size="10">Viewer</text>
+          </svg>
+          <div class="svg-legend">
+            <span id="leg-fov">FOV H: --</span>
+            <span id="leg-w">Width: --</span>
+            <span id="leg-ppd">PPD: --</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- MODE 1 -->
+    <section id="mode1" class="mode-panel active">
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <div class="card-title">Mode 1 — Required Resolution for 100 PPD (Everyday / High-Contrast Threshold)</div>
+            <div class="card-subtitle">
+              Computes the exact resolution needed to reach <strong>100 PPD</strong> while keeping the current diagonal (<span class="mono" id="m1-diag-info">27"</span>) and aspect ratio (<span class="mono" id="m1-ar-info">16:9</span>).
+            </div>
+          </div>
+        </div>
+        <div class="results-grid-2" id="m1-results"></div>
+      </div>
+    </section>
+
+    <!-- MODE 2 -->
+    <section id="mode2" class="mode-panel">
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <div class="card-title">Mode 2 — Immersion Viewing Distance (FOV H Targets)</div>
+            <div class="card-subtitle">
+              Ideal viewing distance to achieve <strong>30° H</strong>, <strong>40° H</strong>, and <strong>60° H</strong> FOV with the current display size and resolution.
+            </div>
+          </div>
+        </div>
+        <div class="results-grid-3" id="m2-results"></div>
+      </div>
+    </section>
+
+    <!-- MODE 3 -->
+    <section id="mode3" class="mode-panel">
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <div class="card-title">Mode 3 — Minimum Screen Size (Distance &amp; Immersion + 100+ PPD)</div>
+            <div class="card-subtitle">
+              Minimum diagonal required to sit <strong>&gt; 65 cm</strong> and <strong>&gt; 100 cm</strong> away at 30° H, 40° H, and 60° H while achieving <strong>100+ PPD</strong> with the current resolution (<span class="mono" id="m3-res-info">2560 × 1440</span>).
+            </div>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Horizontal FOV</th>
+                <th>Distance &gt; 65 cm (Minimum)</th>
+                <th>Distance &gt; 100 cm (Minimum)</th>
+              </tr>
+            </thead>
+            <tbody id="m3-tbody"></tbody>
+          </table>
+        </div>
+        <p style="font-size:0.8rem; color:var(--text-muted); margin-top:12px;">
+          Note: Because <span class="mono">PPD = Horizontal Resolution / FOV H (°)</span>, if the horizontal resolution divided by the target FOV is below 100, no screen size or viewing distance can achieve 100+ PPD, resulting in <strong>Impossible</strong>.
+        </p>
+      </div>
+    </section>
+
+    <!-- MODE 4 -->
+    <section id="mode4" class="mode-panel">
+      <div class="card">
+        <div class="lock-toolbar">
+          <div>
+            <div class="card-title">Mode 4 — Locking Calculator (Variable Constraints)</div>
+            <div class="card-subtitle">Lock variables with the toggle button; over-constrained fields are blocked automatically.</div>
+          </div>
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <button class="btn" id="btn-preset-diag">Preset: Lock Diagonal</button>
+            <button class="btn" id="btn-preset-diag-dist">Preset: Diagonal + Distance</button>
+            <button class="btn" id="btn-unlock-all">Unlock all</button>
+          </div>
+        </div>
+
+        <div class="hint-box" id="fixer-status">
+          <strong>Status:</strong> No variables locked. Editing any field automatically keeps the remaining values optically consistent.
+        </div>
+
+        <div class="fixer-grid" id="fixer-grid">
+          
+          <!-- Diagonal -->
+          <div class="field" id="fcard-diag">
+            <div class="field-top">
+              <label class="field-label" for="f-diag">Diagonal</label>
+              <button class="lock-btn" data-lock="diag" type="button">🔓 Free</button>
+            </div>
+            <div class="input-row">
+              <input type="number" id="f-diag" step="any" min="0.1" />
+              <select class="unit-select" id="f-diag-unit">
+                <option value="inch" selected>inch</option>
+                <option value="cm">cm</option>
+                <option value="m">m</option>
+                <option value="foot">foot</option>
+                <option value="mm">mm</option>
+              </select>
+            </div>
+            <div class="lock-reason" id="reason-diag"></div>
+          </div>
+
+          <!-- Aspect Ratio -->
+          <div class="field" id="fcard-ar">
+            <div class="field-top">
+              <label class="field-label" for="f-ar">Aspect Ratio</label>
+              <button class="lock-btn" data-lock="ar" type="button">🔓 Free</button>
+            </div>
+            <div class="input-row">
+              <select id="f-ar">
+                <option value="1:1">1:1</option>
+                <option value="3:4">3:4</option>
+                <option value="5:4">5:4</option>
+                <option value="4:3">4:3</option>
+                <option value="3:2">3:2</option>
+                <option value="16:9">16:9</option>
+                <option value="24:9">24:9</option>
+                <option value="32:9">32:9</option>
+              </select>
+            </div>
+            <div class="lock-reason" id="reason-ar"></div>
+          </div>
+
+          <!-- Resolution -->
+          <div class="field" id="fcard-res">
+            <div class="field-top">
+              <label class="field-label" for="f-res">Resolution (Base / W×H)</label>
+              <button class="lock-btn" data-lock="res" type="button">🔓 Free</button>
+            </div>
+            <div class="input-row">
+              <select id="f-res">
+                <option value="360">360</option>
+                <option value="480">480</option>
+                <option value="600">600</option>
+                <option value="720">720</option>
+                <option value="1080">1080</option>
+                <option value="1440">1440</option>
+                <option value="2160">4k (2160)</option>
+                <option value="4320">8k (4320)</option>
+                <option value="custom">Custom</option>
+              </select>
+            </div>
+            <div class="res-preview" id="f-res-preview">--</div>
+            <div class="lock-reason" id="reason-res"></div>
+          </div>
+
+          <!-- Pixel Density -->
+          <div class="field" id="fcard-density">
+            <div class="field-top">
+              <label class="field-label" for="f-density">Pixel Density</label>
+              <button class="lock-btn" data-lock="density" type="button">🔓 Free</button>
+            </div>
+            <div class="input-row">
+              <input type="number" id="f-density" step="any" min="0.001" />
+              <select class="unit-select" id="f-density-unit">
+                <option value="ppi" selected>PPI</option>
+                <option value="ppcm">PPCM</option>
+                <option value="pitch_mm">pitch mm</option>
+              </select>
+            </div>
+            <div class="lock-reason" id="reason-density"></div>
+          </div>
+
+          <!-- Viewing Distance -->
+          <div class="field" id="fcard-dist">
+            <div class="field-top">
+              <label class="field-label" for="f-dist">Viewing Distance</label>
+              <button class="lock-btn" data-lock="dist" type="button">🔓 Free</button>
+            </div>
+            <div class="input-row">
+              <input type="number" id="f-dist" step="any" min="0.1" />
+              <select class="unit-select" id="f-dist-unit">
+                <option value="inch">inch</option>
+                <option value="cm" selected>cm</option>
+                <option value="m">m</option>
+                <option value="foot">foot</option>
+                <option value="mm">mm</option>
+              </select>
+            </div>
+            <div class="lock-reason" id="reason-dist"></div>
+          </div>
+
+          <!-- FOV H -->
+          <div class="field" id="fcard-fovh">
+            <div class="field-top">
+              <label class="field-label" for="f-fovh">Horizontal FOV (FOV H)</label>
+              <button class="lock-btn" data-lock="fovh" type="button">🔓 Free</button>
+            </div>
+            <div class="input-row">
+              <input type="number" id="f-fovh" step="any" min="0.1" max="179" />
+              <select class="unit-select" id="f-fovh-unit">
+                <option value="deg" selected>degree (°)</option>
+                <option value="rad">radian (rad)</option>
+              </select>
+            </div>
+            <div class="lock-reason" id="reason-fovh"></div>
+          </div>
+
+          <!-- FOV V -->
+          <div class="field" id="fcard-fovv">
+            <div class="field-top">
+              <label class="field-label" for="f-fovv">Vertical FOV (FOV V)</label>
+              <button class="lock-btn" data-lock="fovv" type="button">🔓 Free</button>
+            </div>
+            <div class="input-row">
+              <input type="number" id="f-fovv" step="any" min="0.1" max="179" />
+              <select class="unit-select" id="f-fovv-unit">
+                <option value="deg" selected>degree (°)</option>
+                <option value="rad">radian (rad)</option>
+              </select>
+            </div>
+            <div class="lock-reason" id="reason-fovv"></div>
+          </div>
+
+          <!-- PPD -->
+          <div class="field" id="fcard-ppd">
+            <div class="field-top">
+              <label class="field-label" for="f-ppd">PPD (Pixels Per Degree)</label>
+              <button class="lock-btn" data-lock="ppd" type="button">🔓 Free</button>
+            </div>
+            <div class="input-row">
+              <input type="number" id="f-ppd" step="any" min="0.1" />
+              <span class="mono" style="font-size:0.78rem; color:var(--text-muted); padding:0 6px;">px/°</span>
+            </div>
+            <div class="lock-reason" id="reason-ppd"></div>
+          </div>
+        
+        </div>
+      </div>
+    </section>
+
+    <footer>
+      Core formulas:
+      <span class="mono">W = D·sin(atan(AR))</span> ·
+      <span class="mono">H = D·cos(atan(AR))</span> ·
+      <span class="mono">FOV = 2·atan((dim/2)/d)</span> ·
+      <span class="mono">PPD = Res_H / FOV_H(°)</span> ·
+      <span class="mono">PPI = Res_H / W(inch)</span> ·
+      <span class="mono">PPCM = PPI/2.54</span> ·
+      <span class="mono">pitch = 25.4/PPI</span>
+    </footer>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      // CONSTANTS & UNIT CONVERTERS
+      const LEN_TO_CM = {
+        cm: 1,
+        mm: 0.1,
+        m: 100,
+        inch: 2.54,
+        foot: 30.48
+      };
+
+      const RES_BASE_LIST = [
+        { val: 360, label: '360p' },
+        { val: 480, label: '480p' },
+        { val: 600, label: '600p' },
+        { val: 720, label: '720p' },
+        { val: 1080, label: '1080p' },
+        { val: 1440, label: '1440p' },
+        { val: 2160, label: '4k (2160p)' },
+        { val: 4320, label: '8k (4320p)' }
+      ];
+
+      // Canonical internal state:
+      // diagCm: diagonal in centimeters
+      // arStr: aspect ratio string (e.g., '16:9')
+      // resBase: '360'..'4320' or 'custom'
+      // resW, resH: resolution in pixels
+      // distCm: viewing distance in centimeters
+      const state = {
+        diagCm: 27 * 2.54,
+        arStr: '16:9',
+        resBase: '1440',
+        resW: 2560,
+        resH: 1440,
+        distCm: 65,
+        locks: {
+          diag: false,
+          ar: false,
+          res: false,
+          density: false,
+          dist: false,
+          fovh: false,
+          fovv: false,
+          ppd: false
+        }
+      };
+
+      // HELPERS
+      
+      function parseAspectRatio(arStr) {
+        const [w, h] = arStr.split(':').map(Number);
+        return { rw: w, rh: h, ratio: w / h };
+      }
+
+      // Computes final W x H resolution from base height and aspect ratio
+      function resolutionFromBase(baseVal, arStr) {
+        const { ratio } = parseAspectRatio(arStr);
+        const h = Number(baseVal);
+        const w = Math.round(h * ratio);
+        return { w, h };
+      }
+
+      function nearestResolutionLabel(heightPx) {
+        let best = RES_BASE_LIST[0];
+        let minDiff = Math.abs(heightPx - best.val);
+        for (const item of RES_BASE_LIST) {
+          const diff = Math.abs(heightPx - item.val);
+          if (diff < minDiff) {
+            minDiff = diff;
+            best = item;
+          }
+        }
+        return best.label;
+      }
+
+      function degToRad(deg) { return (deg * Math.PI) / 180; }
+      function radToDeg(rad) { return (rad * 180) / Math.PI; }
+
+      function fromCm(cm, unit) { return cm / LEN_TO_CM[unit]; }
+      function toCm(val, unit) { return val * LEN_TO_CM[unit]; }
+
+      function densityFromPpi(ppi, unit) {
+        if (unit === 'ppi') return ppi;
+        if (unit === 'ppcm') return ppi / 2.54;
+        if (unit === 'pitch_mm') return ppi > 0 ? 25.4 / ppi : 0;
+        return ppi;
+      }
+
+      function densityToPpi(val, unit) {
+        if (unit === 'ppi') return val;
+        if (unit === 'ppcm') return val * 2.54;
+        if (unit === 'pitch_mm') return val > 0 ? 25.4 / val : 0;
+        return val;
+      }
+
+      function angleFromDeg(deg, unit) {
+        return unit === 'rad' ? degToRad(deg) : deg;
+      }
+
+      function angleToDeg(val, unit) {
+        return unit === 'rad' ? radToDeg(val) : val;
+      }
+
+      // Derives all display and optical metrics from canonical state
+      function computeMetrics() {
+        const { ratio } = parseAspectRatio(state.arStr);
+        const angle = Math.atan(ratio);
+        const widthCm = state.diagCm * Math.sin(angle);
+        const heightCm = state.diagCm * Math.cos(angle);
+        const widthIn = widthCm / 2.54;
+        const heightIn = heightCm / 2.54;
+
+        const fovHRad = 2 * Math.atan((widthCm / 2) / state.distCm);
+        const fovVRad = 2 * Math.atan((heightCm / 2) / state.distCm);
+        const fovHDeg = radToDeg(fovHRad);
+        const fovVDeg = radToDeg(fovVRad);
+
+        const ppi = widthIn > 0 ? state.resW / widthIn : 0;
+        const ppcm = ppi / 2.54;
+        const pitchMm = ppi > 0 ? 25.4 / ppi : 0;
+        const ppd = fovHDeg > 0 ? state.resW / fovHDeg : 0;
+
+        return {
+          ratio,
+          widthCm,
+          heightCm,
+          widthIn,
+          heightIn,
+          fovHRad,
+          fovVRad,
+          fovHDeg,
+          fovVDeg,
+          ppi,
+          ppcm,
+          pitchMm,
+          ppd
+        };
+      }
+
+      function formatNum(num, decimals = 2) {
+        if (!Number.isFinite(num)) return '--';
+        return num.toFixed(decimals);
+      }
+
+      // REFERENCES
+      
+      let el = {};
+
+      function initElements() {
+        el = {
+          baseDiag: document.getElementById('base-diag'),
+          baseDiagUnit: document.getElementById('base-diag-unit'),
+          baseAr: document.getElementById('base-ar'),
+          baseRes: document.getElementById('base-res'),
+          baseResPreview: document.getElementById('base-res-preview'),
+          baseCustomResWrap: document.getElementById('base-custom-res-wrap'),
+          baseResW: document.getElementById('base-res-w'),
+          baseResH: document.getElementById('base-res-h'),
+          statWh: document.getElementById('stat-wh'),
+          statDensity: document.getElementById('stat-density'),
+          statFov: document.getElementById('stat-fov'),
+          statPpd: document.getElementById('stat-ppd'),
+          // SVG
+          svgDistLabel: document.getElementById('svg-dist-label'),
+          svgCone: document.getElementById('svg-cone'),
+          svgRayTop: document.getElementById('svg-ray-top'),
+          svgRayBot: document.getElementById('svg-ray-bot'),
+          svgAxis: document.getElementById('svg-axis'),
+          svgArc: document.getElementById('svg-arc'),
+          svgScreen: document.getElementById('svg-screen'),
+          svgFovText: document.getElementById('svg-fov-text'),
+          svgDText: document.getElementById('svg-d-text'),
+          svgWText: document.getElementById('svg-w-text'),
+          legFov: document.getElementById('leg-fov'),
+          legW: document.getElementById('leg-w'),
+          legPpd: document.getElementById('leg-ppd'),
+          // Modes
+          m1DiagInfo: document.getElementById('m1-diag-info'),
+          m1ArInfo: document.getElementById('m1-ar-info'),
+          m1Results: document.getElementById('m1-results'),
+          m2Results: document.getElementById('m2-results'),
+          m3ResInfo: document.getElementById('m3-res-info'),
+          m3Tbody: document.getElementById('m3-tbody'),
+          // Mode 4
+          fixerStatus: document.getElementById('fixer-status'),
+          fDiag: document.getElementById('f-diag'),
+          fDiagUnit: document.getElementById('f-diag-unit'),
+          fAr: document.getElementById('f-ar'),
+          fRes: document.getElementById('f-res'),
+          fResPreview: document.getElementById('f-res-preview'),
+          fDensity: document.getElementById('f-density'),
+          fDensityUnit: document.getElementById('f-density-unit'),
+          fDist: document.getElementById('f-dist'),
+          fDistUnit: document.getElementById('f-dist-unit'),
+          fFovh: document.getElementById('f-fovh'),
+          fFovhUnit: document.getElementById('f-fovh-unit'),
+          fFovv: document.getElementById('f-fovv'),
+          fFovvUnit: document.getElementById('f-fovv-unit'),
+          fPpd: document.getElementById('f-ppd')
+        };
+      }
+
+      initElements();
+
+      // SVG DIAGRAM UPDATE
+      
+      function updateSVG(metrics) {
+        const eyeX = 50;
+        const eyeY = 88;
+        const visualFovRad = Math.min(degToRad(Math.max(metrics.fovHDeg, 8)), degToRad(115));
+        const maxHalfH = 62;
+        const minHalfH = 14;
+        const screenHalfH = Math.max(minHalfH, Math.min(maxHalfH, Math.tan(visualFovRad / 2) * 120));
+        const screenX = Math.max(150, Math.min(300, eyeX + screenHalfH / Math.tan(visualFovRad / 2)));
+
+        const topY = eyeY - screenHalfH;
+        const botY = eyeY + screenHalfH;
+
+        el.svgCone.setAttribute('points', `${eyeX},${eyeY} ${screenX},${topY} ${screenX},${botY}`);
+        el.svgRayTop.setAttribute('x2', screenX);
+        el.svgRayTop.setAttribute('y2', topY);
+        el.svgRayBot.setAttribute('x2', screenX);
+        el.svgRayBot.setAttribute('y2', botY);
+        el.svgAxis.setAttribute('x2', screenX);
+        el.svgScreen.setAttribute('x1', screenX);
+        el.svgScreen.setAttribute('x2', screenX);
+        el.svgScreen.setAttribute('y1', topY);
+        el.svgScreen.setAttribute('y2', botY);
+
+        const arcRadius = 36;
+        const ax = eyeX + arcRadius * Math.cos(visualFovRad / 2);
+        const ay1 = eyeY - arcRadius * Math.sin(visualFovRad / 2);
+        const ay2 = eyeY + arcRadius * Math.sin(visualFovRad / 2);
+        el.svgArc.setAttribute('d', `M ${ax.toFixed(1)},${ay1.toFixed(1)} A ${arcRadius},${arcRadius} 0 0,1 ${ax.toFixed(1)},${ay2.toFixed(1)}`);
+
+        el.svgFovText.textContent = `${formatNum(metrics.fovHDeg, 1)}°`;
+        el.svgFovText.setAttribute('x', (eyeX + arcRadius + 8).toFixed(1));
+        el.svgDText.textContent = `${formatNum(state.distCm, 1)} cm`;
+        el.svgDText.setAttribute('x', ((eyeX + screenX) / 2).toFixed(1));
+        el.svgWText.textContent = `${formatNum(metrics.widthCm, 1)} cm`;
+        el.svgWText.setAttribute('x', (screenX + 10).toFixed(1));
+
+        el.svgDistLabel.textContent = `d = ${formatNum(state.distCm, 1)} cm`;
+        el.legFov.textContent = `FOV H: ${formatNum(metrics.fovHDeg, 1)}°`;
+        el.legW.textContent = `Width: ${formatNum(metrics.widthCm, 1)} cm`;
+        el.legPpd.textContent = `PPD: ${formatNum(metrics.ppd, 1)}`;
+      }
+
+      // RENDERING MODES 1, 2, AND 3
+      
+      function renderMode1(metrics) {
+        el.m1DiagInfo.textContent = `${formatNum(fromCm(state.diagCm, 'inch'), 1)}" (${formatNum(state.diagCm, 1)} cm)`;
+        el.m1ArInfo.textContent = state.arStr;
+
+        const distances = [65, 80];
+        const html = distances.map((distCm) => {
+          const fovHRad = 2 * Math.atan((metrics.widthCm / 2) / distCm);
+          const fovVRad = 2 * Math.atan((metrics.heightCm / 2) / distCm);
+          const fovHDeg = radToDeg(fovHRad);
+          const fovVDeg = radToDeg(fovVRad);
+
+          const reqW = Math.ceil(100 * fovHDeg);
+          const reqH = Math.ceil(reqW / metrics.ratio);
+          const ppi = reqW / metrics.widthIn;
+          const ppcm = ppi / 2.54;
+          const pitchMm = 25.4 / ppi;
+          const actualPpd = reqW / fovHDeg;
+          const closest = nearestResolutionLabel(reqH);
+
+          return `
+            <div class="result-card">
+              <h3>Distance: ${distCm} cm (${formatNum(fromCm(distCm, 'inch'), 1)}")</h3>
+              <div class="result-highlight">${reqW} × ${reqH} px</div>
+              <div class="result-badge">Closest standard: ${closest}</div>
+              <div class="kv-list">
+                <div class="kv-row"><span>Actual PPD reached</span><span style="color:var(--accent);">${formatNum(actualPpd, 1)} PPD</span></div>
+                <div class="kv-row"><span>Pixel Density (PPI)</span><span>${formatNum(ppi, 1)} PPI</span></div>
+                <div class="kv-row"><span>Pixel Density (PPCM)</span><span>${formatNum(ppcm, 1)} PPCM</span></div>
+                <div class="kv-row"><span>Pixel Pitch</span><span>${formatNum(pitchMm, 4)} mm</span></div>
+                <div class="kv-row"><span>FOV H</span><span>${formatNum(fovHDeg, 2)}° (${formatNum(fovHRad, 3)} rad)</span></div>
+                <div class="kv-row"><span>FOV V</span><span>${formatNum(fovVDeg, 2)}° (${formatNum(fovVRad, 3)} rad)</span></div>
+              </div>
+            </div>
+          `;
+        }).join('');
+        el.m1Results.innerHTML = html;
+      }
+
+      function renderMode2(metrics) {
+        const targets = [30, 40, 60];
+        const html = targets.map((fovHDeg) => {
+          const fovHRad = degToRad(fovHDeg);
+          const distCm = (metrics.widthCm / 2) / Math.tan(fovHRad / 2);
+          const fovVRad = 2 * Math.atan((metrics.heightCm / 2) / distCm);
+          const fovVDeg = radToDeg(fovVRad);
+          const ppd = state.resW / fovHDeg;
+
+          return `
+            <div class="result-card">
+              <h3>Target: ${fovHDeg}° Horizontal FOV</h3>
+              <div class="result-highlight">${formatNum(distCm, 1)} cm</div>
+              <div class="result-badge">${formatNum(fromCm(distCm, 'inch'), 1)}" · ${formatNum(fromCm(distCm, 'm'), 2)} m</div>
+              <div class="kv-list">
+                <div class="kv-row"><span>Resulting FOV V</span><span>${formatNum(fovVDeg, 2)}°</span></div>
+                <div class="kv-row"><span>Resulting PPD</span><span style="color:${ppd >= 100 ? 'var(--accent)' : 'var(--warn)'};">${formatNum(ppd, 1)} PPD</span></div>
+                <div class="kv-row"><span>Current PPI</span><span>${formatNum(metrics.ppi, 1)} PPI</span></div>
+                <div class="kv-row"><span>Pixel Pitch</span><span>${formatNum(metrics.pitchMm, 4)} mm</span></div>
+              </div>
+            </div>
+          `;
+        }).join('');
+        el.m2Results.innerHTML = html;
+      }
+
+      function renderMode3(metrics) {
+        el.m3ResInfo.textContent = `${state.resW} × ${state.resH} px`;
+        const targets = [30, 40, 60];
+        const minDistances = [65, 100];
+
+        const rows = targets.map((fovHDeg) => {
+          const fovHRad = degToRad(fovHDeg);
+          const maxPpdForTarget = state.resW / fovHDeg;
+          const isPossible = maxPpdForTarget >= 100;
+
+          const cells = minDistances.map((minDistCm) => {
+            if (!isPossible) {
+              return `
+                <td>
+                  <div class="impossible-box">Impossible</div>
+                  <span class="impossible-note">Max: ${formatNum(maxPpdForTarget, 1)} PPD (&lt; 100)</span>
+                </td>
+              `;
+            }
+            const reqWidthCm = 2 * minDistCm * Math.tan(fovHRad / 2);
+            const angle = Math.atan(metrics.ratio);
+            const reqDiagCm = reqWidthCm / Math.sin(angle);
+            const reqDiagIn = fromCm(reqDiagCm, 'inch');
+            const reqDiagM = fromCm(reqDiagCm, 'm');
+
+            return `
+              <td>
+                <div class="ok-size">&ge; ${formatNum(reqDiagIn, 1)}"</div>
+                <div class="ok-sub">${formatNum(reqDiagCm, 1)} cm · ${formatNum(reqDiagM, 2)} m</div>
+                <div class="ok-sub" style="color:var(--accent);">${formatNum(maxPpdForTarget, 1)} PPD</div>
+              </td>
+            `;
+          }).join('');
+
+          return `
+            <tr>
+              <td class="row-head">${fovHDeg}° H</td>
+              ${cells}
+            </tr>
+          `;
+        }).join('');
+
+        el.m3Tbody.innerHTML = rows;
+      }
+
+      // MODE 4: DEPENDENCY & LOCKING LOGIC
+      
+      function computeDisabledReasons() {
+        const L = state.locks;
+        const reasons = {
+          diag: '', ar: '', res: '', density: '', dist: '', fovh: '', fovv: '', ppd: ''
+        };
+
+        // Diagonal + Distance locks FOV H and FOV V
+        if (L.diag && L.dist) {
+          reasons.fovh = 'Determined by Diagonal and Distance.';
+          reasons.fovv = 'Determined by Diagonal and Distance.';
+        }
+        // Resolution + Density locks Diagonal
+        if (L.res && L.density) {
+          reasons.diag = 'Determined by Resolution and Density.';
+        }
+        // Diagonal + Density locks Resolution
+        if (L.diag && L.density) {
+          reasons.res = 'Determined by Diagonal and Density.';
+        }
+        // Diagonal + Resolution locks Density
+        if (L.diag && L.res) {
+          reasons.density = 'Determined by Diagonal and Resolution.';
+        }
+        // Distance + FOV H (or FOV V) locks Diagonal
+        if (L.dist && (L.fovh || L.fovv)) {
+          reasons.diag = 'Determined by Distance and FOV.';
+        }
+        // Diagonal + FOV H (or FOV V) locks Distance
+        if (L.diag && (L.fovh || L.fovv)) {
+          reasons.dist = 'Determined by Diagonal and FOV.';
+        }
+        // FOV H + FOV V locks Aspect Ratio
+        if (L.fovh && L.fovv) {
+          reasons.ar = 'Determined by FOV H and FOV V.';
+        }
+        // Resolution + FOV H locks PPD
+        if (L.res && L.fovh) {
+          reasons.ppd = 'Determined by Resolution and FOV H.';
+        }
+        // Resolution + PPD locks FOV H
+        if (L.res && L.ppd) {
+          reasons.fovh = 'Determined by Resolution and PPD.';
+        }
+        // FOV H + PPD locks Resolution
+        if (L.fovh && L.ppd) {
+          reasons.res = 'Determined by FOV H and PPD.';
+        }
+
+        return reasons;
+      }
+
+      function renderLockingUI(metrics) {
+        const L = state.locks;
+        const reasons = computeDisabledReasons();
+
+        const keys = ['diag', 'ar', 'res', 'density', 'dist', 'fovh', 'fovv', 'ppd'];
+        const lockedNames = [];
+        for (const key of keys) {
+          const card = document.getElementById(`fcard-${key}`);
+          const btn = document.querySelector(`.lock-btn[data-lock="${key}"]`);
+          const reasonEl = document.getElementById(`reason-${key}`);
+          const inputEl = document.getElementById(`f-${key}`);
+
+          const isLocked = L[key];
+          const isDisabled = !isLocked && Boolean(reasons[key]);
+
+          card.classList.toggle('locked-field', isLocked);
+          card.classList.toggle('disabled-field', isDisabled);
+
+          btn.classList.toggle('locked', isLocked);
+          btn.textContent = isLocked ? '🔒 Locked' : '🔓 Free';
+          if (isLocked) lockedNames.push(key.toUpperCase());
+
+          inputEl.disabled = isDisabled;
+          reasonEl.textContent = isDisabled ? reasons[key] : (isLocked ? 'Locked by user.' : '');
+        }
+
+        el.fixerStatus.innerHTML = lockedNames.length
+          ? `<strong>Locked variables (${lockedNames.length}):</strong> ${lockedNames.join(', ')}. Conflicting fields are automatically disabled.`
+          : '<strong>Status:</strong> No variables locked. Editing any field automatically keeps the remaining values optically consistent.';
+
+        if (document.activeElement !== el.fDiag) {
+          el.fDiag.value = formatNum(fromCm(state.diagCm, el.fDiagUnit.value), 2);
+        }
+        el.fAr.value = state.arStr;
+        el.fRes.value = state.resBase;
+        el.fResPreview.textContent = `${state.resW} × ${state.resH} px`;
+
+        if (document.activeElement !== el.fDensity) {
+          const dUnit = el.fDensityUnit.value;
+          el.fDensity.value = formatNum(densityFromPpi(metrics.ppi, dUnit), dUnit === 'pitch_mm' ? 4 : 1);
+        }
+        if (document.activeElement !== el.fDist) {
+          el.fDist.value = formatNum(fromCm(state.distCm, el.fDistUnit.value), 2);
+        }
+        if (document.activeElement !== el.fFovh) {
+          const u = el.fFovhUnit.value;
+          el.fFovh.value = formatNum(angleFromDeg(metrics.fovHDeg, u), u === 'rad' ? 3 : 2);
+        }
+        if (document.activeElement !== el.fFovv) {
+          const u = el.fFovvUnit.value;
+          el.fFovv.value = formatNum(angleFromDeg(metrics.fovVDeg, u), u === 'rad' ? 3 : 2);
+        }
+        if (document.activeElement !== el.fPpd) {
+          el.fPpd.value = formatNum(metrics.ppd, 2);
+        }
+      }
+
+      // GLOBAL STUFF
+      
+      function updateAll() {
+        const metrics = computeMetrics();
+
+        if (document.activeElement !== el.baseDiag) {
+          el.baseDiag.value = formatNum(fromCm(state.diagCm, el.baseDiagUnit.value), 2);
+        }
+        el.baseAr.value = state.arStr;
+        el.baseRes.value = state.resBase;
+        el.baseResPreview.textContent = `${state.resW} × ${state.resH} px`;
+        el.baseCustomResWrap.style.display = state.resBase === 'custom' ? 'flex' : 'none';
+        if (state.resBase === 'custom') {
+          if (document.activeElement !== el.baseResW) el.baseResW.value = state.resW;
+          if (document.activeElement !== el.baseResH) el.baseResH.value = state.resH;
+        }
+
+        el.statWh.textContent = `${formatNum(metrics.widthCm, 1)} × ${formatNum(metrics.heightCm, 1)} cm`;
+        el.statDensity.textContent = `${formatNum(metrics.ppi, 1)} PPI`;
+        el.statFov.textContent = `${formatNum(metrics.fovHDeg, 1)}° / ${formatNum(metrics.fovVDeg, 1)}°`;
+        el.statPpd.textContent = `${formatNum(metrics.ppd, 1)} px/°`;
+
+        updateSVG(metrics);
+        renderMode1(metrics);
+        renderMode2(metrics);
+        renderMode3(metrics);
+        renderLockingUI(metrics);
+      }
+
+      // TABS (like the game lol)
+      
+      document.querySelectorAll('.tab-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('.tab-btn').forEach((b) => {
+            b.classList.remove('active');
+            b.setAttribute('aria-selected', 'false');
+          });
+          document.querySelectorAll('.mode-panel').forEach((p) => p.classList.remove('active'));
+          btn.classList.add('active');
+          btn.setAttribute('aria-selected', 'true');
+          document.getElementById(btn.dataset.tab).classList.add('active');
+        });
+      });
+
+      // BASE CONTROLS
+      
+      el.baseDiag.addEventListener('input', () => {
+        const val = parseFloat(el.baseDiag.value);
+        if (val > 0) {
+          state.diagCm = toCm(val, el.baseDiagUnit.value);
+          updateAll();
+        }
+      });
+
+      el.baseDiagUnit.addEventListener('change', () => updateAll());
+
+      el.baseAr.addEventListener('change', () => {
+        state.arStr = el.baseAr.value;
+        if (state.resBase !== 'custom') {
+          const res = resolutionFromBase(state.resBase, state.arStr);
+          state.resW = res.w;
+          state.resH = res.h;
+        }
+        updateAll();
+      });
+
+      el.baseRes.addEventListener('change', () => {
+        state.resBase = el.baseRes.value;
+        if (state.resBase !== 'custom') {
+          const res = resolutionFromBase(state.resBase, state.arStr);
+          state.resW = res.w;
+          state.resH = res.h;
+        }
+        updateAll();
+      });
+
+      el.baseResW.addEventListener('input', () => {
+        const w = parseInt(el.baseResW.value, 10);
+        if (w > 0) {
+          state.resW = w;
+          updateAll();
+        }
+      });
+
+      el.baseResH.addEventListener('input', () => {
+        const h = parseInt(el.baseResH.value, 10);
+        if (h > 0) {
+          state.resH = h;
+          updateAll();
+        }
+      });
+
+      // LOCKING CALCULATOR
+      
+      document.querySelectorAll('.lock-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const key = btn.dataset.lock;
+          state.locks[key] = !state.locks[key];
+          updateAll();
+        });
+      });
+
+      document.getElementById('btn-unlock-all').addEventListener('click', () => {
+        Object.keys(state.locks).forEach((k) => { state.locks[k] = false; });
+        updateAll();
+      });
+
+      document.getElementById('btn-preset-diag').addEventListener('click', () => {
+        Object.keys(state.locks).forEach((k) => { state.locks[k] = false; });
+        state.locks.diag = true;
+        updateAll();
+      });
+
+      document.getElementById('btn-preset-diag-dist').addEventListener('click', () => {
+        Object.keys(state.locks).forEach((k) => { state.locks[k] = false; });
+        state.locks.diag = true;
+        state.locks.dist = true;
+        updateAll();
+      });
+
+      // Diagonal change in Mode 4
+      el.fDiag.addEventListener('input', () => {
+        const val = parseFloat(el.fDiag.value);
+        if (!(val > 0)) return;
+        const newDiagCm = toCm(val, el.fDiagUnit.value);
+        const metrics = computeMetrics();
+        state.diagCm = newDiagCm;
+        if (state.locks.fovh && !state.locks.dist) {
+          const newW = newDiagCm * Math.sin(Math.atan(metrics.ratio));
+          state.distCm = (newW / 2) / Math.tan(metrics.fovHRad / 2);
+        }
+        updateAll();
+      });
+      el.fDiagUnit.addEventListener('change', () => updateAll());
+
+      // Aspect Ratio change in Mode 4
+      el.fAr.addEventListener('change', () => {
+        state.arStr = el.fAr.value;
+        if (state.resBase !== 'custom' && !state.locks.res) {
+          const res = resolutionFromBase(state.resBase, state.arStr);
+          state.resW = res.w;
+          state.resH = res.h;
+        }
+        updateAll();
+      });
+
+      // Resolution change in Mode 4
+      el.fRes.addEventListener('change', () => {
+        state.resBase = el.fRes.value;
+        if (state.resBase !== 'custom') {
+          const res = resolutionFromBase(state.resBase, state.arStr);
+          state.resW = res.w;
+          state.resH = res.h;
+        }
+        if (state.locks.density && !state.locks.diag) {
+          const metrics = computeMetrics();
+          const newWIn = state.resW / metrics.ppi;
+          state.diagCm = (newWIn * 2.54) / Math.sin(Math.atan(metrics.ratio));
+        }
+        updateAll();
+      });
+
+      // Pixel Density change in Mode 4
+      el.fDensity.addEventListener('input', () => {
+        const val = parseFloat(el.fDensity.value);
+        if (!(val > 0)) return;
+        const newPpi = densityToPpi(val, el.fDensityUnit.value);
+        if (!(newPpi > 0)) return;
+        const metrics = computeMetrics();
+        if (!state.locks.diag) {
+          const newWIn = state.resW / newPpi;
+          state.diagCm = (newWIn * 2.54) / Math.sin(Math.atan(metrics.ratio));
+        } else if (!state.locks.res) {
+          state.resW = Math.max(1, Math.round(newPpi * metrics.widthIn));
+          state.resH = Math.max(1, Math.round(state.resW / metrics.ratio));
+          state.resBase = 'custom';
+        }
+        updateAll();
+      });
+      el.fDensityUnit.addEventListener('change', () => updateAll());
+
+      // Viewing Distance change in Mode 4
+      el.fDist.addEventListener('input', () => {
+        const val = parseFloat(el.fDist.value);
+        if (!(val > 0)) return;
+        const newDistCm = toCm(val, el.fDistUnit.value);
+        const metrics = computeMetrics();
+        state.distCm = newDistCm;
+        if (state.locks.fovh && !state.locks.diag) {
+          const newW = 2 * newDistCm * Math.tan(metrics.fovHRad / 2);
+          state.diagCm = newW / Math.sin(Math.atan(metrics.ratio));
+        }
+        updateAll();
+      });
+      el.fDistUnit.addEventListener('change', () => updateAll());
+
+      // Horizontal FOV change in Mode 4
+      el.fFovh.addEventListener('input', () => {
+        const val = parseFloat(el.fFovh.value);
+        if (!(val > 0)) return;
+        const deg = angleToDeg(val, el.fFovhUnit.value);
+        if (deg <= 0 || deg >= 179) return;
+        const rad = degToRad(deg);
+        const metrics = computeMetrics();
+
+        if (state.locks.dist && !state.locks.diag) {
+          const newW = 2 * state.distCm * Math.tan(rad / 2);
+          state.diagCm = newW / Math.sin(Math.atan(metrics.ratio));
+        } else if (!state.locks.dist) {
+          state.distCm = (metrics.widthCm / 2) / Math.tan(rad / 2);
+        }
+        updateAll();
+      });
+      el.fFovhUnit.addEventListener('change', () => updateAll());
+
+      // Vertical FOV change in Mode 4
+      el.fFovv.addEventListener('input', () => {
+        const val = parseFloat(el.fFovv.value);
+        if (!(val > 0)) return;
+        const deg = angleToDeg(val, el.fFovvUnit.value);
+        if (deg <= 0 || deg >= 179) return;
+        const rad = degToRad(deg);
+        const metrics = computeMetrics();
+
+        if (state.locks.dist && !state.locks.diag) {
+          const newH = 2 * state.distCm * Math.tan(rad / 2);
+          state.diagCm = newH / Math.cos(Math.atan(metrics.ratio));
+        } else if (!state.locks.dist) {
+          state.distCm = (metrics.heightCm / 2) / Math.tan(rad / 2);
+        }
+        updateAll();
+      });
+      el.fFovvUnit.addEventListener('change', () => updateAll());
+
+      // PPD change in Mode 4
+      el.fPpd.addEventListener('input', () => {
+        const targetPpd = parseFloat(el.fPpd.value);
+        if (!(targetPpd > 0)) return;
+        const metrics = computeMetrics();
+
+        if (state.locks.fovh && !state.locks.res) {
+          state.resW = Math.max(1, Math.round(targetPpd * metrics.fovHDeg));
+          state.resH = Math.max(1, Math.round(state.resW / metrics.ratio));
+          state.resBase = 'custom';
+        } else if (!state.locks.fovh) {
+          const reqFovHDeg = state.resW / targetPpd;
+          if (reqFovHDeg > 0 && reqFovHDeg < 179) {
+            const rad = degToRad(reqFovHDeg);
+            if (state.locks.dist && !state.locks.diag) {
+              const newW = 2 * state.distCm * Math.tan(rad / 2);
+              state.diagCm = newW / Math.sin(Math.atan(metrics.ratio));
+            } else if (!state.locks.dist) {
+              state.distCm = (metrics.widthCm / 2) / Math.tan(rad / 2);
+            }
+          }
+        }
+        updateAll();
+      });
+
+      // Initialize
+      
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', () => {
+          initElements();
+          updateAll();
+        });
+      } else {
+        updateAll();
+      }
+    })();
+  </script>
+</body>
+</html>
